@@ -1,0 +1,31 @@
+*{box-sizing:border-box}
+body{margin:0 auto;width:min(94%,1280px);background:#f6f5ef;color:#143633;font:17px/1.5 system-ui,sans-serif}
+header,.bar,nav,h2{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;padding:18px 0;border-bottom:1px solid #cad4ce;font-size:21px}
+header span{background:#d7e985;padding:4px 10px;border-radius:8px}
+small,footer{font-size:14px;color:#425853}
+h1{font:normal clamp(38px,5vw,68px)/1.1 Georgia,serif;letter-spacing:-.04em;margin:40px 0 0}
+#drop{position:relative;display:grid;place-items:center;gap:6px;border:2px dashed #7e9f94;border-radius:16px;background:#fff;padding:44px 12px;text-align:center}
+#drop:focus-within,#drop:hover,#drop.active{background:#edf4cf;border-color:#1d6259}
+input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.bar,nav{margin:18px 0}
+#name{overflow-wrap:anywhere;flex:1}
+button,nav a,select{font:inherit;font-weight:600;background:#125950;color:white;border:0;border-radius:9px;padding:10px 24px;text-decoration:none;cursor:pointer}
+button:hover,nav a:hover{background:#103634}
+button:disabled{opacity:.5;cursor:default}
+select{font-size:14px;padding:5px}
+progress,img[alt=PDF]{width:100%;accent-color:#125950}
+.error{color:#952318;font-weight:600}
+#report{white-space:pre-line;max-height:14rem;overflow:auto}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+article{background:white;border:1px solid #cad4ce;border-radius:12px;overflow:auto;max-height:78vh}
+h2{font-size:16px;margin:0;padding:12px 16px;height:58px;background:#e4eae4;position:sticky;top:0;z-index:1}
+#score{overflow:hidden}
+#score svg{display:block;width:100%;height:auto}
+#score>div{width:100%!important;height:auto!important}
+img[alt=PDF]{display:block}
+#notice:not(:empty){padding:12px 16px;color:#834818}
+.pair article{scrollbar-gutter:stable}
+footer{border-top:1px solid #cad4ce;margin:42px 0;padding-top:16px}
+a{color:inherit}
+@media(max-width:850px){.pair{grid-template-columns:100%}article{max-height:60vh}header{font-size:18px}}

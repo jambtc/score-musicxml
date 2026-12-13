@@ -1,0 +1,8 @@
+[project]
+name = "score-musicxml"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = ["fastapi", "uvicorn", "homr[cpu]==1.0.0", "pypdfium2", "pillow", "lxml", "numpy", "opencv-python-headless"]
+
+[dependency-groups]
+dev = ["playwright", "httpx", "verovio", "ruff", "pip-licenses", "pip-audit"]

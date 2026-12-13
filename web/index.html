@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Score MusicXML</title>
+<link rel="stylesheet" href="/web/style.css">
+<script defer src="/osmd.js"></script><script defer src="/web/app.js"></script>
+</head><body>
+<header><strong><span>♫</span> Score MusicXML</strong><small data-t>Local conversion</small></header>
+<main>
+<h1 data-t>From PDF to MusicXML</h1>
+<p data-t>Choose printed sheet music. Check the notes before playing.</p>
+<label id="drop"><input type="file" id="file" accept=".pdf,application/pdf"><b data-t>Drop a PDF here or select a file</b><small id="limits"></small></label>
+<section class="bar"><strong id="name"></strong><button id="run" disabled data-t>Convert</button><button id="stop" hidden data-t>Cancel</button></section>
+<progress hidden></progress><div role="status" id="status"></div>
+<div id="report"></div>
+<section id="results" hidden>
+<nav><a download="score.musicxml">↓ MusicXML</a><a download="score.mxl">↓ MXL</a></nav>
+<div class="pair">
+<article><h2>PDF <select aria-label="PDF" id="pages"></select></h2><img alt="PDF"></article>
+<article><h2>MusicXML <small id="range"></small></h2><div id="notice" role="status"></div><div id="score"></div></article>
+</div></section>
+</main>
+<footer><span data-t>Temporary files only. Downloads remain on this device.</span><br>
+Uses homr (<a href="https://github.com/liebharc/homr">https://github.com/liebharc/homr</a>), licensed under AGPL-3.0
+· <a href="https://github.com/liebharc/homr/blob/main/LICENSE_WEIGHTS.md">homr models</a> © homr contributors · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="/web/licenses/opensheetmusicdisplay.txt">OpenSheetMusicDisplay</a> · <a href="/web/licenses/vexflow.txt">VexFlow</a> · <a href="/web/licenses/opensheetmusicdisplay-bundled.txt">Notices</a></footer>
+</body></html>
