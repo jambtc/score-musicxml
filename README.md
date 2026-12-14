@@ -22,6 +22,15 @@ Configurazione facoltativa, valori interi positivi. Esempio `MAX_MB=12 MAX_PAGES
 | TIMEOUT | 600 | 900 | Secondi per worker, attesa in coda esclusa. Pagina densa di pianoforte circa 50 s su CPU |
 | TTL | 600 | 1800 | Secondi di conservazione massima dopo la conversione sul server |
 
+## Beta pubblica
+
+Per un’istanza pubblica usare il servizio in `deploy/` con Python gestito da uv, Linux x86-64, systemd, Bubblewrap con namespace utente e Caddy direttamente esposto su HTTPS. Il servizio imposta `PUBLIC_BETA=1 MAX_PAGES=5 MAX_MB=10 TTL=600`. Conservare un solo processo Uvicorn su loopback con `--no-proxy-headers`. Caddy deve sovrascrivere `X-Real-IP` con l’indirizzo della connessione e `Host` con localhost. Un ulteriore proxy richiede una nuova configurazione di fiducia.
+
+- Prima di inviare ogni PDF il browser calcola una prova SHA-256 monouso valida due minuti. Rallenta i client automatici, anche un bot può risolverla. Massimo tre conversioni accettate per ora mobile per IP (IPv6 /64), inclusi lavori annullati o falliti. Contatori pseudonimi in RAM azzerati al riavvio.
+- Ogni PDF viene aperto in un nuovo sandbox senza rete. Solo la cartella di lavoro è condivisa in scrittura, su filesystem temporaneo del servizio. Un test di avvio blocca il servizio se il sandbox non funziona. Nessun ripiego sulla modalità locale.
+- `deploy/release.sh` va installato fuori dal checkout come comando SSH obbligatorio per un utente dedicato senza privilegi, con solo il permesso sudo di riavviare il servizio. Richiede accesso in scrittura alla directory delle release, uv, npm, Git e curl. Il workflow richiede i segreti `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`, `VPS_KNOWN_HOSTS` e la variabile di repository `DEPLOY_ENABLED=true`. Verifica il commit di main, prepara una nuova directory, riavvia e controlla i limiti. Se il controllo fallisce ripristina la release precedente, quando presente. I riavvii interrompono i lavori. Monitorare spazio libero e rimuovere manualmente le vecchie release inutilizzate.
+- Prima della pubblicazione verificare limiti, indirizzo del proxy, informativa e licenze. Adattare dominio e link per altre installazioni.
+
 ## Architettura e privacy
 
 - `app.py` gestisce FastAPI, upload binario PDF con limite durante la lettura, coda in RAM, stato, cancellazione e download. Un processo Uvicorn, un lavoro attivo, massimo otto richieste inclusi risultati conservati. Al riavvio la coda si perde.
@@ -37,7 +46,7 @@ Configurazione facoltativa, valori interi positivi. Esempio `MAX_MB=12 MAX_PAGES
 - Limiti di homr noti: alterazione sopra un ornamento (diesis sopra `tr`) non letta; trillo e mordente superiore (zig-zag) letti entrambi come trillo.
 - `schema/` contiene gli [XSD W3C MusicXML 4.0](https://github.com/w3c/musicxml/tree/v4.0/schema) con avvisi originali. lxml risolve gli import localmente. Sono richiesti score-partwise, XML valido, nessuna DTD o risorsa esterna e almeno una nota intonata. Il controllo segnala anomalie di metro, durata, voci, accordi, pentagrammi e lunghezza delle parti. All’inizio di un rigo o di una pagina riunisce i riavvii identici di ottava sullo stesso pentagramma, anche dopo uno stop nello stesso punto. Conserva altezze, durate e indicazioni con offset. Il report conta i riavvii riuniti, segnala sovrapposizioni residue e segnala incompatibilità grafiche osservate in MuseScore 3 per arpeggi senza direzione e stanghette doppie spesse. Questi avvisi non modificano le note. Anacrusi o cambi complessi possono generare falsi positivi. Il totale battute è il massimo fra le parti. Le pause non contano come note. MXL include mimetype non compresso, META-INF/container.xml e lo stesso XML.
 - `web/` usa JS e OpenSheetMusicDisplay 3.0.0 servito localmente. Il browser richiede i file con un token casuale per lavoro in un header, crea URL blob e chiede subito la cancellazione al server. I blob rimangono nella pagina fino a nuova selezione o chiusura. Un errore di rendering viene mostrato anche con XSD valido. Se annulli durante l’upload la richiesta di cancellazione parte appena disponibile il token.
-- Solo loopback, header personalizzato obbligatorio, nessun CORS, token assente da URL e log. Directory privata per lavoro rimossa a fine elaborazione, errore o annullamento. Timeout e annullamento terminano il gruppo di processi. Limiti Linux per processo di 6 GiB di spazio virtuale e 32 MiB per file. Dopo arresto forzato del server possono restare directory temporanee. Per evitare che le allocazioni native esauriscano lo spazio virtuale sui PDF multipagina, il processo usa `MALLOC_ARENA_MAX=2` e `OPENCV_FOR_THREADS_NUM=2`. Il worker ha gli stessi permessi OS del server. Per uso pubblico servono isolamento senza rete, quote, autenticazione, limiti per utente, pulizia dopo crash e revisione delle licenze. Usare solo PDF autorizzati.
+- In modalità locale, solo loopback, header personalizzato obbligatorio, nessun CORS, token assente da URL e log. Directory privata per lavoro rimossa a fine elaborazione, errore o annullamento. Timeout e annullamento terminano il gruppo di processi. Limiti Linux per processo di 6 GiB di spazio virtuale e 32 MiB per file. Dopo arresto forzato del server possono restare directory temporanee. Per evitare che le allocazioni native esauriscano lo spazio virtuale sui PDF multipagina, il processo usa `MALLOC_ARENA_MAX=2` e `OPENCV_FOR_THREADS_NUM=2`. Il worker ha gli stessi permessi OS del server. Per uso pubblico servono isolamento senza rete, quote, autenticazione, limiti per utente, pulizia dopo crash e revisione delle licenze. Usare solo PDF autorizzati.
 
 ## Confronto pagina per pagina
 
@@ -53,6 +62,10 @@ Servono Inkscape per generare PDF e Google Chrome per Playwright. MuseScore 3 è
 . .venv/bin/activate
 python -m tests.samples
 python -m tests.check
+python -m tests.beta
+# Linux con Bubblewrap e namespace utente abilitati
+python sandbox.py
+python -m tests.public_browser
 python -m tests.octaves
 python -m tests.pedals
 python -m tests.endings

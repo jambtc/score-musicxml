@@ -5,10 +5,11 @@
 <link rel="stylesheet" href="/web/style.css">
 <script defer src="/osmd.js"></script><script defer src="/web/app.js"></script>
 </head><body>
-<header><strong><span>♫</span> Score MusicXML</strong><small data-t>Local conversion</small></header>
+<header><strong><span>♫</span> Score MusicXML</strong><small id="mode"></small></header>
 <main>
 <h1 data-t>From PDF to MusicXML</h1>
 <p data-t>Choose printed sheet music. Check the notes before playing.</p>
+<p hidden id="privacy"><span data-t>Up to 3 conversions per hour per IP. Only upload authorized scores. The server deletes results within 10 minutes of completion. Check for recognition errors.</span> <a href="https://jamprojects.it/privacy#score-musicxml" data-t>Privacy notice</a></p>
 <label id="drop"><input type="file" id="file" accept=".pdf,application/pdf"><b data-t>Drop a PDF here or select a file</b><small id="limits"></small></label>
 <section class="bar"><strong id="name"></strong><button id="run" disabled data-t>Convert</button><button id="stop" hidden data-t>Cancel</button></section>
 <progress hidden></progress><div role="status" id="status"></div>
@@ -20,7 +21,7 @@
 <article><h2>MusicXML <small id="range"></small></h2><div id="notice" role="status"></div><div id="score"></div></article>
 </div></section>
 </main>
-<footer><span data-t>Temporary files only. Downloads remain on this device.</span><br>
+<footer><a href="https://github.com/jambtc/score-musicxml" data-t>Source code</a> · <span data-t>Temporary files only. Downloads remain on this device.</span><br>
 Uses homr (<a href="https://github.com/liebharc/homr">https://github.com/liebharc/homr</a>), licensed under AGPL-3.0
 · <a href="https://github.com/liebharc/homr/blob/main/LICENSE_WEIGHTS.md">homr models</a> © homr contributors · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="/web/licenses/opensheetmusicdisplay.txt">OpenSheetMusicDisplay</a> · <a href="/web/licenses/vexflow.txt">VexFlow</a> · <a href="/web/licenses/opensheetmusicdisplay-bundled.txt">Notices</a></footer>
 </body></html>
