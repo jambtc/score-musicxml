@@ -47,6 +47,12 @@ def submit(data):
 
 with TestClient(app, base_url="http://localhost") as client:
     assert send(b"bad").status_code == 403
+    # Installable on phones: the manifest and every icon it names are served.
+    manifest = client.get("/web/manifest.webmanifest")
+    assert manifest.headers["content-type"] == "application/manifest+json"
+    for icon in manifest.json()["icons"]:
+        assert client.get(icon["src"]).headers["content-type"] == icon["type"]
+    assert client.get("/web/apple-touch-icon.png").status_code == 200
     client.headers["x-score"] = "1"
     assert client.get("/api/job").status_code == 404
     assert client.post("/api/jobs", content=b"%PDF-").status_code == 415
