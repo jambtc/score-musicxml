@@ -48,5 +48,9 @@
 "Unequal part lengths":"Parti di lunghezze diverse","Voice overlap":"Sovrapposizione nella voce","Missing divisions":"Divisioni assenti",
 "Backup before start":"Ritorno prima dell’inizio","Invalid duration":"Durata non valida",
 "OSMD could not render the score":"OSMD non riesce a visualizzare lo spartito",
-"Review chords, voices and page transitions manually.":"Controlla a mano accordi, voci e passaggi tra pagine."
+"Review chords, voices and page transitions manually.":"Controlla a mano accordi, voci e passaggi tra pagine.",
+"How it works":"Come funziona",
+"Score MusicXML turns printed sheet music in a PDF into MusicXML, the format MuseScore, Finale, Sibelius, Dorico and most notation programs open and edit.":"Score MusicXML trasforma lo spartito stampato di un PDF in MusicXML, il formato che MuseScore, Finale, Sibelius, Dorico e quasi tutti i programmi di notazione aprono e modificano.",
+"Digital PDFs and scans both work. The server reads staves, notes, rests, clefs and meters with homr, an open-source optical music recognition engine, plus piano pedal marks, 15ma lines and repeat endings.":"Vanno bene sia i PDF digitali sia le scansioni. Il server legge pentagrammi, note, pause, chiavi e tempi con homr, un motore open source di riconoscimento ottico della musica, più i segni di pedale del pianoforte, le linee di 15ma e i finali di ritornello.",
+"Each PDF page sits next to the recognized score for a measure-by-measure comparison. Download MusicXML or compressed MXL, then check chords, voices and page transitions: recognition is never perfect.":"Ogni pagina del PDF compare accanto allo spartito riconosciuto, per confrontarli battuta per battuta. Scarica MusicXML o MXL compresso, poi controlla accordi, voci e passaggi tra pagine: il riconoscimento non è mai perfetto."
 }
