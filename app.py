@@ -11,7 +11,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from fastapi import FastAPI, HTTPException, Request, Response
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -19,6 +19,7 @@ import guard
 from sandbox import isolated
 
 ROOT = Path(__file__).parent
+SITE = "https://score-musicxml.jamprojects.it/"
 
 
 def setting(name, default, maximum):
@@ -82,6 +83,23 @@ async def protect(request, call_next):
 @app.get("/")
 async def home():
     return FileResponse(ROOT / "web/index.html")
+
+
+@app.get("/robots.txt")
+async def robots():
+    return PlainTextResponse(
+        f"User-agent: *\nDisallow: /api/\nSitemap: {SITE}sitemap.xml\n"
+    )
+
+
+@app.get("/sitemap.xml")
+async def sitemap():
+    return Response(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+        f"<url><loc>{SITE}</loc></url></urlset>\n",
+        media_type="application/xml",
+    )
 
 
 @app.get("/osmd.js")

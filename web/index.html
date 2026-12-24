@@ -1,7 +1,9 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Score MusicXML</title>
+<title>Score MusicXML · PDF sheet music to MusicXML</title>
+<meta name="description" content="Convert printed sheet music from PDF to MusicXML or MXL. Compare every page with the recognized score, then open it in MuseScore or any notation program.">
+<link rel="canonical" href="https://score-musicxml.jamprojects.it/">
 <link rel="icon" href="/web/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="/web/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/web/apple-touch-icon.png">
@@ -25,6 +27,12 @@
 <article><h2>PDF <select aria-label="PDF" id="pages"></select></h2><img alt="PDF"></article>
 <article><h2>MusicXML <small id="range"></small></h2><div id="notice" role="status"></div><div id="score"></div></article>
 </div></section>
+<section class="about">
+<h2 data-t>How it works</h2>
+<p data-t>Score MusicXML turns printed sheet music in a PDF into MusicXML, the format MuseScore, Finale, Sibelius, Dorico and most notation programs open and edit.</p>
+<p data-t>Digital PDFs and scans both work. The server reads staves, notes, rests, clefs and meters with homr, an open-source optical music recognition engine, plus piano pedal marks, 15ma lines and repeat endings.</p>
+<p data-t>Each PDF page sits next to the recognized score for a measure-by-measure comparison. Download MusicXML or compressed MXL, then check chords, voices and page transitions: recognition is never perfect.</p>
+</section>
 </main>
 <footer><a href="https://github.com/jambtc/score-musicxml" data-t>Source code</a> · <span data-t>Temporary files only. Downloads remain on this device.</span><br>
 Uses homr (<a href="https://github.com/liebharc/homr">https://github.com/liebharc/homr</a>), licensed under AGPL-3.0

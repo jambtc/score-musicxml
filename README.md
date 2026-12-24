@@ -63,6 +63,7 @@ Servono Inkscape per generare PDF e Google Chrome per Playwright. MuseScore 3 è
 python -m tests.samples
 python -m tests.check
 python -m tests.beta
+python -m tests.seo
 # Linux con Bubblewrap e namespace utente abilitati
 python sandbox.py
 python -m tests.public_browser
