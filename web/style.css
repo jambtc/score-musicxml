@@ -26,6 +26,8 @@ h2{font-size:16px;margin:0;padding:12px 16px;height:58px;background:#e4eae4;posi
 img[alt=PDF]{display:block}
 #notice:not(:empty){padding:12px 16px;color:#834818}
 .pair article{scrollbar-gutter:stable}
+.about{margin-top:48px;max-width:70ch}
+.about h2{display:block;height:auto;padding:0;background:none;position:static;font:normal 28px/1.2 Georgia,serif;margin:0 0 8px}
 footer{border-top:1px solid #cad4ce;margin:42px 0;padding-top:16px}
 a{color:inherit}
 @media(max-width:850px){.pair{grid-template-columns:100%}article{max-height:60vh}header{font-size:18px}}

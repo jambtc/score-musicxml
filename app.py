@@ -3,6 +3,7 @@ import json
 import os
 import secrets
 import signal
+import stat
 import sys
 import time
 from contextlib import asynccontextmanager, suppress
@@ -10,11 +11,15 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from fastapi import FastAPI, HTTPException, Request, Response
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+import guard
+from sandbox import isolated
+
 ROOT = Path(__file__).parent
+SITE = "https://score-musicxml.jamprojects.it/"
 
 
 def setting(name, default, maximum):
@@ -28,6 +33,9 @@ SIZE = setting("MAX_MB", 10, 50) * 1024**2
 PAGES = setting("MAX_PAGES", 10, 15)
 TIMEOUT = setting("TIMEOUT", 600, 900)
 TTL = setting("TTL", 600, 1800)
+PUBLIC = {"0": False, "1": True}[os.getenv("PUBLIC_BETA", "0")]
+if PUBLIC and (PAGES > 5 or SIZE > 10 * 1024**2 or TTL > 600):
+    raise ValueError("Unsafe public limits")
 jobs = {}
 slot = asyncio.Semaphore(1)
 uploads = 0
@@ -35,7 +43,15 @@ uploads = 0
 
 @asynccontextmanager
 async def lifespan(app):
+    async def cleanup():
+        while True:
+            await asyncio.sleep(30)
+            guard.prune()
+
+    cleaner = asyncio.create_task(cleanup())
     yield
+    cleaner.cancel()
+    await asyncio.gather(cleaner, return_exceptions=True)
     pending = [job["task"] for job in jobs.values()]
     for task in pending:
         task.cancel()
@@ -69,6 +85,23 @@ async def home():
     return FileResponse(ROOT / "web/index.html")
 
 
+@app.get("/robots.txt")
+async def robots():
+    return PlainTextResponse(
+        f"User-agent: *\nDisallow: /api/\nSitemap: {SITE}sitemap.xml\n"
+    )
+
+
+@app.get("/sitemap.xml")
+async def sitemap():
+    return Response(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+        f"<url><loc>{SITE}</loc></url></urlset>\n",
+        media_type="application/xml",
+    )
+
+
 @app.get("/osmd.js")
 async def osmd():
     return FileResponse(
@@ -78,7 +111,23 @@ async def osmd():
 
 @app.get("/api/limits")
 async def limits():
-    return {"bytes": SIZE, "pages": PAGES, "ttl": TTL}
+    return {"bytes": SIZE, "pages": PAGES, "ttl": TTL, "beta": PUBLIC}
+
+
+@app.get("/api/challenge")
+async def challenge(request: Request):
+    if not PUBLIC:
+        raise HTTPException(404)
+    return guard.issue(guard.identity(request))
+
+
+def read_output(path):
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd, "rb") as stream:
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode) or info.st_size > 32 << 20:
+            raise ValueError("Invalid output")
+        return stream.read()
 
 
 async def convert(job):
@@ -90,9 +139,13 @@ async def convert(job):
             with TemporaryDirectory(prefix="score-") as directory:
                 folder = Path(directory)
                 (folder / "score.pdf").write_bytes(job.pop("input"))
+                command = (
+                    isolated(directory)
+                    if PUBLIC
+                    else [sys.executable, str(ROOT / "worker.py")]
+                )
                 proc = await asyncio.create_subprocess_exec(
-                    sys.executable,
-                    str(ROOT / "worker.py"),
+                    *command,
                     str(PAGES),
                     cwd=directory,
                     start_new_session=True,
@@ -124,12 +177,12 @@ async def convert(job):
                         os.killpg(proc.pid, signal.SIGKILL)
                     await proc.wait()
                 if "error" not in report:
+                    if not 1 <= report["pages"] <= PAGES:
+                        raise ValueError("Invalid page count")
                     names = ["score.mxl", "score.musicxml"] + [
                         f"{i}.jpg" for i in range(report["pages"])
                     ]
-                    job["files"] = {
-                        name: (folder / name).read_bytes() for name in names
-                    }
+                    job["files"] = {name: read_output(folder / name) for name in names}
         except TimeoutError:
             report = {
                 "error": "Conversion timed out",
@@ -151,6 +204,9 @@ async def upload(request: Request):
         raise HTTPException(415, "Select a PDF")
     if len(jobs) + uploads >= 8:
         raise HTTPException(429, "Queue full")
+    if PUBLIC:
+        key = guard.identity(request)
+        guard.verify(key, request.headers.get("x-proof", ""))
     uploads += 1
     try:
         data = bytearray()
@@ -161,6 +217,8 @@ async def upload(request: Request):
                 data.extend(chunk)
         if not data.startswith(b"%PDF-"):
             raise HTTPException(400, "Invalid or empty PDF")
+        if PUBLIC:
+            guard.accept(key)
         token = secrets.token_urlsafe(32)
         job = jobs[token] = {"input": data, "status": {"state": "queued"}}
         job["task"] = asyncio.create_task(convert(job))
