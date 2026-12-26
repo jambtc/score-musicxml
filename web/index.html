@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Score MusicXML · PDF sheet music to MusicXML</title>
+<title data-t>Score MusicXML · PDF sheet music to MusicXML</title>
 <meta name="description" content="Convert printed sheet music from PDF to MusicXML or MXL. Compare every page with the recognized score, then open it in MuseScore or any notation program.">
 <link rel="canonical" href="https://score-musicxml.jamprojects.it/">
 <link rel="icon" href="/web/favicon.svg" type="image/svg+xml">
@@ -18,7 +18,7 @@
 <p data-t>Choose printed sheet music. Check the notes before playing.</p>
 <p hidden id="privacy"><span data-t>Up to 3 conversions per hour per IP. Only upload authorized scores. The server deletes results within 10 minutes of completion. Check for recognition errors.</span> <a href="https://jamprojects.it/privacy#score-musicxml" data-t>Privacy notice</a></p>
 <label id="drop"><input type="file" id="file" accept=".pdf,application/pdf"><b data-t>Drop a PDF here or select a file</b><small id="limits"></small></label>
-<section class="bar"><strong id="name"></strong><button id="run" disabled data-t>Convert</button><button id="stop" hidden data-t>Cancel</button></section>
+<section class="bar"><strong id="name"></strong><small id="hint" data-t>Choose a PDF above to enable Convert</small><button id="run" disabled aria-describedby="hint" data-t>Convert</button><button id="stop" hidden data-t>Cancel</button></section>
 <progress hidden></progress><div role="status" id="status"></div>
 <div id="report"></div>
 <section id="results" hidden>

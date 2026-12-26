@@ -1,6 +1,8 @@
 import asyncio
+import html
 import json
 import os
+import re
 import secrets
 import signal
 import stat
@@ -20,6 +22,35 @@ from sandbox import isolated
 
 ROOT = Path(__file__).parent
 SITE = "https://score-musicxml.jamprojects.it/"
+# Elements marked data-t hold plain text only: translated on the server for the first paint.
+TRANSLATABLE = re.compile(r"(<(\w+)\b[^>]*\bdata-t\b[^>]*>)([^<]*)(</\2>)")
+
+
+def prefers_italian(header):
+    """True when Italian is the language with the highest weight in Accept-Language."""
+    best, weight = "", 0.0
+    for part in header[:512].split(",")[:20]:
+        tag, _, params = part.strip().partition(";")
+        quality = 1.0
+        params = params.strip()
+        if params.startswith("q="):
+            try:
+                quality = float(params[2:])
+            except ValueError:
+                quality = 0.0
+        if quality > weight:
+            best, weight = tag.strip().lower(), quality
+    return best.split("-")[0] == "it"
+
+
+def italian_page(page):
+    words = json.loads((ROOT / "web/it.json").read_text())
+
+    def swap(match):
+        source = html.unescape(match[3])
+        return match[1] + html.escape(words.get(source, source), quote=False) + match[4]
+
+    return TRANSLATABLE.sub(swap, page).replace('<html lang="en">', '<html lang="it">', 1)
 
 
 def setting(name, default, maximum):
@@ -74,6 +105,7 @@ async def protect(request, call_next):
             "Cache-Control": "no-store",
             "X-Content-Type-Options": "nosniff",
             "Referrer-Policy": "no-referrer",
+            "X-Frame-Options": "DENY",
             "Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'",
         }
     )
@@ -81,8 +113,14 @@ async def protect(request, call_next):
 
 
 @app.get("/")
-async def home():
-    return FileResponse(ROOT / "web/index.html")
+async def home(request: Request):
+    # Read on every request: static files under web/ are updated without a restart.
+    page = (ROOT / "web/index.html").read_text()
+    if prefers_italian(request.headers.get("accept-language", "")):
+        page = italian_page(page)
+    return Response(
+        page, media_type="text/html; charset=utf-8", headers={"Vary": "Accept-Language"}
+    )
 
 
 @app.get("/robots.txt")

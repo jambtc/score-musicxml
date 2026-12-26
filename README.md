@@ -1,6 +1,6 @@
 # Score MusicXML
 
-Convertitore locale per spartiti stampati. Carica un PDF, confronta l’immagine di ogni pagina con lo spartito riconosciuto, scarica MusicXML o MXL. Su schermi stretti le anteprime si dispongono una sotto l’altra. Lingua italiana se il browser è in italiano, inglese altrimenti.
+Convertitore locale per spartiti stampati. Carica un PDF, confronta l’immagine di ogni pagina con lo spartito riconosciuto, scarica MusicXML o MXL. Su schermi stretti le anteprime si dispongono una sotto l’altra. Lingua italiana se il browser è in italiano, inglese altrimenti: il server invia la pagina già tradotta quando `Accept-Language` preferisce l’italiano, così il primo disegno e il titolo della scheda non passano dall’inglese.
 
 ## Avvio
 
@@ -64,6 +64,7 @@ python -m tests.samples
 python -m tests.check
 python -m tests.beta
 python -m tests.seo
+python -m tests.language
 # Linux con Bubblewrap e namespace utente abilitati
 python sandbox.py
 python -m tests.public_browser
