@@ -54,12 +54,14 @@ function pick(item) {
   clear();
   selected = null;
   run.disabled = true;
+  $("#hint").hidden = false;
   $("#name").textContent = item.name;
   if (!/\.pdf$/i.test(item.name) || (item.type && item.type !== "application/pdf"))
     return statusText(t("Select a PDF"), true);
   if (!item.size) return statusText(t("Invalid or empty PDF"), true);
   if (item.size > limits.bytes) return statusText(t("File too large"), true);
   selected = item;
+  $("#hint").hidden = true;
   run.disabled = false;
   run.textContent = t("Convert");
 }
@@ -286,7 +288,8 @@ run.onclick = async () => {
 };
 stopButton.onclick = () => controller?.abort();
 async function init() {
-  if (navigator.language.startsWith("it")) {
+  // The server already sends Italian text when the browser prefers it: lang tells the script.
+  if (document.documentElement.lang === "it" || navigator.language.startsWith("it")) {
     dict = await (await fetch("/web/it.json")).json();
     document.documentElement.lang = "it";
     document.querySelectorAll("[data-t]").forEach(node=>{node.textContent=t(node.textContent);});
