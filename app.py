@@ -24,6 +24,9 @@ ROOT = Path(__file__).parent
 SITE = "https://score-musicxml.jamprojects.it/"
 # Elements marked data-t hold plain text only: translated on the server for the first paint.
 TRANSLATABLE = re.compile(r"(<(\w+)\b[^>]*\bdata-t\b[^>]*>)([^<]*)(</\2>)")
+# Meta tags carry their text in content="...": description, Open Graph.
+TRANSLATABLE_META = re.compile(r'(<meta\b[^>]*\bdata-t\b[^>]*\bcontent=")([^"]*)(")')
+STRUCTURED_DATA = re.compile(r'(<script type="application/ld\+json">)(.*?)(</script>)', re.DOTALL)
 
 
 def prefers_italian(header):
@@ -50,7 +53,21 @@ def italian_page(page):
         source = html.unescape(match[3])
         return match[1] + html.escape(words.get(source, source), quote=False) + match[4]
 
-    return TRANSLATABLE.sub(swap, page).replace('<html lang="en">', '<html lang="it">', 1)
+    def swap_meta(match):
+        source = html.unescape(match[2])
+        return match[1] + html.escape(words.get(source, source)) + match[3]
+
+    def swap_data(match):
+        data = json.loads(match[2])
+        data["description"] = words.get(data["description"], data["description"])
+        # Keep "</" out of the script element whatever the translation holds.
+        text = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+        return match[1] + text + match[3]
+
+    page = TRANSLATABLE.sub(swap, page)
+    page = TRANSLATABLE_META.sub(swap_meta, page)
+    page = STRUCTURED_DATA.sub(swap_data, page)
+    return page.replace('<html lang="en">', '<html lang="it">', 1)
 
 
 def setting(name, default, maximum):

@@ -292,7 +292,7 @@ async function init() {
   if (document.documentElement.lang === "it" || navigator.language.startsWith("it")) {
     dict = await (await fetch("/web/it.json")).json();
     document.documentElement.lang = "it";
-    document.querySelectorAll("[data-t]").forEach(node=>{node.textContent=t(node.textContent);});
+    document.querySelectorAll("[data-t]:not(meta)").forEach(node=>{node.textContent=t(node.textContent);});
   }
   limits = await (await api("limits")).json();
   $("#mode").textContent = t(limits.beta ? "Beta · server conversion" : "Local conversion");
