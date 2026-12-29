@@ -1,0 +1,33 @@
+[Unit]
+Description=Score MusicXML public beta
+After=network.target
+
+[Service]
+DynamicUser=yes
+WorkingDirectory=/opt/score-musicxml/current
+Environment=PUBLIC_BETA=1 MAX_PAGES=5 MAX_MB=10 TTL=600 TIMEOUT=600 PYTHONDONTWRITEBYTECODE=1
+ExecStartPre=/usr/bin/sha256sum --quiet -c models.sha256
+ExecStartPre=/usr/bin/test -s node_modules/opensheetmusicdisplay/build/opensheetmusicdisplay.min.js
+ExecStartPre=/opt/score-musicxml/current/.venv/bin/python sandbox.py
+ExecStart=/opt/score-musicxml/current/.venv/bin/python -m uvicorn app:app --host 127.0.0.1 --port 8097 --no-proxy-headers --no-access-log --limit-concurrency 64
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+TemporaryFileSystem=/tmp:rw,nosuid,nodev,noexec,size=512M,mode=1777
+UMask=0077
+CapabilityBoundingSet=
+RestrictSUIDSGID=yes
+LockPersonality=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+LimitCORE=0
+MemoryMax=4G
+CPUQuota=200%
+TasksMax=128
+
+[Install]
+WantedBy=multi-user.target

@@ -23,10 +23,24 @@ function clear() {
   $("#report").textContent = "";
   statusText("");
 }
-async function api(path, options = {}) {
+async function verification(signal) {
+  if (!limits.beta) return "";
+  statusText(t("Checking browser"));
+  const {nonce} = await (await api("challenge", {signal})).json();
+  const encoder = new TextEncoder();
+  for (let start = 0; start < 2000000; start += 128) {
+    signal.throwIfAborted();
+    const batch = Array.from({length:128}, (_,i) => nonce + ":" + (start+i));
+    const hashes = await Promise.all(batch.map(value => crypto.subtle.digest("SHA-256", encoder.encode(value))));
+    const index = hashes.findIndex(hash => new DataView(hash).getUint16(0) === 0);
+    if (index >= 0) return batch[index];
+  }
+  throw new Error(t("Verification failed"));
+}
+async function api(path, options = {}, proof = "") {
   const response = await fetch("/api/" + path, {
     ...options,
-    headers: {"X-Score":"1", "X-Job": token || "", ...(options.body ? {"Content-Type":"application/pdf"} : {})}
+    headers: {"X-Score":"1", "X-Job": token || "", ...(options.body ? {"Content-Type":"application/pdf","X-Proof":proof} : {})}
   });
   if (!response.ok) {
     // A proxy or a restarting server may answer without a JSON body.
@@ -40,12 +54,14 @@ function pick(item) {
   clear();
   selected = null;
   run.disabled = true;
+  $("#hint").hidden = false;
   $("#name").textContent = item.name;
   if (!/\.pdf$/i.test(item.name) || (item.type && item.type !== "application/pdf"))
     return statusText(t("Select a PDF"), true);
   if (!item.size) return statusText(t("Invalid or empty PDF"), true);
   if (item.size > limits.bytes) return statusText(t("File too large"), true);
   selected = item;
+  $("#hint").hidden = true;
   run.disabled = false;
   run.textContent = t("Convert");
 }
@@ -240,9 +256,11 @@ run.onclick = async () => {
   try {
     await release();
     signal.throwIfAborted();
+    const proof = await verification(signal);
+    signal.throwIfAborted();
     statusText(t("Uploading"));
     // Retain the job handle even when cancellation is requested during upload.
-    token = (await (await api("jobs",{method:"POST",body:selected})).json()).token;
+    token = (await (await api("jobs",{method:"POST",body:selected},proof)).json()).token;
     const start = Date.now();
     while (true) {
       signal.throwIfAborted();
@@ -270,12 +288,15 @@ run.onclick = async () => {
 };
 stopButton.onclick = () => controller?.abort();
 async function init() {
-  if (navigator.language.startsWith("it")) {
+  // The server already sends Italian text when the browser prefers it: lang tells the script.
+  if (document.documentElement.lang === "it" || navigator.language.startsWith("it")) {
     dict = await (await fetch("/web/it.json")).json();
     document.documentElement.lang = "it";
-    document.querySelectorAll("[data-t]").forEach(node=>{node.textContent=t(node.textContent);});
+    document.querySelectorAll("[data-t]:not(meta)").forEach(node=>{node.textContent=t(node.textContent);});
   }
   limits = await (await api("limits")).json();
+  $("#mode").textContent = t(limits.beta ? "Beta · server conversion" : "Local conversion");
+  $("#privacy").hidden = !limits.beta;
   $("#limits").textContent = t("Up to {size} MiB · {pages} pages · server TTL {seconds} s",
     {size:limits.bytes/1048576,pages:limits.pages,seconds:limits.ttl});
   file.onchange = () => pick(file.files[0]);

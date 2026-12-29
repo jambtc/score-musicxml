@@ -2,6 +2,8 @@
 
 from io import BytesIO
 
+import cv2
+import numpy as np
 import pypdfium2 as pdf
 from lxml import etree
 from PIL import Image, ImageDraw
@@ -13,7 +15,7 @@ TREBLE, BASS = 100, 200
 BARS = [100, 600, 1100]
 
 
-def page(eight=None, clef=True):
+def page(eight=None, clef=True, number=None):
     """Piano system; the treble clef is a loop over the staff, the 8 two rings."""
     im = Image.new("L", (1240, 420), 255)
     draw = ImageDraw.Draw(im)
@@ -35,6 +37,12 @@ def page(eight=None, clef=True):
     if eight == "below":
         draw.ellipse((114, BASS - 44, 121, BASS - 38), outline=0, width=2)
         draw.ellipse((113, BASS - 39, 122, BASS - 32), outline=0, width=2)
+    if number:
+        pixels = np.array(im)
+        cv2.putText(
+            pixels, number, (113, TREBLE - 20), cv2.FONT_HERSHEY_SIMPLEX, 0.5, 0, 1
+        )
+        im = Image.fromarray(pixels)
     data = BytesIO()
     im.save(data, "PDF", resolution=150)
     return pdf.PdfDocument(data.getvalue())[0]
@@ -81,6 +89,9 @@ def main():
     assert octave_clefs(page()) == [[0, None]], octave_clefs(page())
     assert octave_clefs(page("above")) == [[1, None]], octave_clefs(page("above"))
     assert octave_clefs(page("below")) == [[-1, None]], octave_clefs(page("below"))
+    # A two-digit bar number can put its first digit directly over the curl.
+    for number in ("25", "40", "71"):
+        assert octave_clefs(page(number=number)) == [[0, None]], number
     # No treble clef at the start: nothing is claimed.
     assert octave_clefs(page(clef=False)) == [[None, None]]
 

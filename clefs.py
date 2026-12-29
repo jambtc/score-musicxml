@@ -20,6 +20,21 @@ def pieces(image):
     return [(x, y, x + w, y + h) for x, y, w, h, _ in stats[1:].tolist()]
 
 
+def has_adjacent_digit(box, boxes, sp):
+    """A measure number has a neighbour on the same baseline, sometimes a narrow 1."""
+    left, top, right, bottom = box
+    for x0, y0, x1, y1 in boxes:
+        gap = max(x0 - right, left - x1)
+        if (
+            0 <= gap <= 0.5 * sp
+            and 0.15 * sp <= x1 - x0 <= 1.3 * sp
+            and abs(y0 - top) <= 0.25 * sp
+            and abs(y1 - bottom) <= 0.25 * sp
+        ):
+            return True
+    return False
+
+
 def clef_end(dark, staff, start, side):
     """Size of a 8 at one end of a treble clef: 1 found, 0 none, None no clef end."""
     top, bottom, sp = staff
@@ -60,6 +75,8 @@ def clef_end(dark, staff, start, side):
             and abs((box[0] + box[2]) / 2 - middle) <= 0.6 * sp
             and -0.2 * sp <= gap <= sp
         ):
+            if side > 0 and has_adjacent_digit(box, boxes, sp):
+                continue
             return 1
     return 0
 
