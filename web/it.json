@@ -1,4 +1,6 @@
 {
+"Convert printed sheet music from PDF to MusicXML or MXL. Compare every page with the recognized score, then open it in MuseScore or any notation program.":"Converti in MusicXML o MXL lo spartito stampato di un PDF. Confronta ogni pagina con lo spartito riconosciuto, poi aprilo in MuseScore o in un altro programma di notazione.",
+"en_US":"it_IT",
 "Checking browser":"Verifica del browser",
 "Verification failed":"Verifica non riuscita. Riprova.",
 "Hourly limit reached":"Limite di 3 conversioni per ora raggiunto. Riprova più tardi.",
